@@ -1,11 +1,11 @@
 # Trace Novelty Connector Specification
 
-| | |
-|---|---|
-| Component | `tracenoveltyconnector`, config type `trace_novelty` |
-| Status | Draft. Detection is not implemented. |
-| Date | 2026-12-30 |
-| Collector baseline | v0.167.0 |
+|                    |                                                      |
+| ------------------ | ---------------------------------------------------- |
+| Component          | `tracenoveltyconnector`, config type `trace_novelty` |
+| Status             | Draft. Detection is not implemented.                 |
+| Date               | 2026-12-30                                           |
+| Collector baseline | v0.167.0                                             |
 
 Related documents: [prior art](prior-art.md), [decisions](decisions/).
 
@@ -17,14 +17,14 @@ described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119),
 capitals. Each requirement has a stable ID so that tests and commits can cite it. IDs
 are never reused.
 
-| Standard | Used for |
-|---|---|
-| BCP 14 | Requirement wording |
-| [OTEP template](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0000-template.md) | Coverage: motivation, behaviour, error modes, trade-offs, open questions |
-| [Collector coding guidelines](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/coding-guidelines.md) | Naming and API conventions |
-| [Collector stability levels](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-stability.md) | Meaning of Development, Alpha, Beta and Stable |
-| [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/) | Attribute and metric names |
-| [MADR](https://adr.github.io/madr/) | Decision records |
+| Standard                                                                                                                      | Used for                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| BCP 14                                                                                                                        | Requirement wording                                                      |
+| [OTEP template](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0000-template.md)               | Coverage: motivation, behaviour, error modes, trade-offs, open questions |
+| [Collector coding guidelines](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/coding-guidelines.md)  | Naming and API conventions                                               |
+| [Collector stability levels](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-stability.md) | Meaning of Development, Alpha, Beta and Stable                           |
+| [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)                                            | Attribute and metric names                                               |
+| [MADR](https://adr.github.io/madr/)                                                                                           | Decision records                                                         |
 
 Values marked **(provisional)** are starting points to be confirmed by measurement.
 
@@ -57,33 +57,33 @@ Two scenarios drive the design:
 
 ## 3. Terms
 
-| Term | Meaning |
-|---|---|
-| Identity | The service a pattern belongs to: environment, namespace, name, version |
-| Pattern | Something learned: a destination, chain, inbound caller or expected call |
-| Chain | The ordered operations from the trace root to a span, inclusive |
-| Virtual node | An uninstrumented peer inferred from a span, as in `service_graph` |
-| Destination | The resolved peer of an outbound span with no matching server span |
-| Vocabulary | All patterns recorded for an identity |
-| Candidate | A pattern seen, but not yet often enough to be accepted |
-| Promoted | A pattern accepted as normal |
-| Anomaly | A pattern that did not recur enough within its window |
-| Finding | A report about a pattern, sent to the user |
+| Term         | Meaning                                                                  |
+| ------------ | ------------------------------------------------------------------------ |
+| Identity     | The service a pattern belongs to: environment, namespace, name, version  |
+| Pattern      | Something learned: a destination, chain, inbound caller or expected call |
+| Chain        | The ordered operations from the trace root to a span, inclusive          |
+| Virtual node | An uninstrumented peer inferred from a span, as in `service_graph`       |
+| Destination  | The resolved peer of an outbound span with no matching server span       |
+| Vocabulary   | All patterns recorded for an identity                                    |
+| Candidate    | A pattern seen, but not yet often enough to be accepted                  |
+| Promoted     | A pattern accepted as normal                                             |
+| Anomaly      | A pattern that did not recur enough within its window                    |
+| Finding      | A report about a pattern, sent to the user                               |
 
 ## 4. Detection
 
-| ID | Detects | Phase |
-|---|---|---|
-| D1 | New outbound destination | Alpha |
-| D2 | New chain | Beta |
-| D3 | Missing expected call | Beta |
-| D4 | Calls in an unexpected order | Backlog |
-| D5 | Abnormal repetition, such as a retry storm | Backlog |
-| D6 | Known operation reached from a new caller | Covered by D2, since the caller is part of the chain |
-| D7 | Truncated trace | Beta, as a guard for D2 and D3 |
-| D8 | Rare but known fallback path | Backlog |
-| D9 | Same chain, changed attributes such as `http.route` | Backlog |
-| D10 | New inbound caller with no client span | Backlog, low cost once D1 exists |
+| ID  | Detects                                             | Phase                                                |
+| --- | --------------------------------------------------- | ---------------------------------------------------- |
+| D1  | New outbound destination                            | Alpha                                                |
+| D2  | New chain                                           | Beta                                                 |
+| D3  | Missing expected call                               | Beta                                                 |
+| D4  | Calls in an unexpected order                        | Backlog                                              |
+| D5  | Abnormal repetition, such as a retry storm          | Backlog                                              |
+| D6  | Known operation reached from a new caller           | Covered by D2, since the caller is part of the chain |
+| D7  | Truncated trace                                     | Beta, as a guard for D2 and D3                       |
+| D8  | Rare but known fallback path                        | Backlog                                              |
+| D9  | Same chain, changed attributes such as `http.route` | Backlog                                              |
+| D10 | New inbound caller with no client span              | Backlog, low cost once D1 exists                     |
 
 ### 4.1 Identity
 
@@ -208,12 +208,12 @@ alert on `first_seen` for selected services and accept the noise.
 
 ### 5.1 Presets
 
-| `trust_level` | `promote_threshold` | `candidate_ttl` | Behaviour |
-|---|---|---|---|
-| 0 | never promotes | 1h | Alert on `first_seen`. Nothing is accepted, so every active window also ends in `one_off`. Every deploy is noisy. |
-| 1 | 5 | 1h | Strict |
-| 2 (default) | 25 | 6h | Balanced |
-| 3 | 100 | 24h | Permissive |
+| `trust_level` | `promote_threshold` | `candidate_ttl` | Behaviour                                                                                                         |
+| ------------- | ------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 0             | never promotes      | 1h              | Alert on `first_seen`. Nothing is accepted, so every active window also ends in `one_off`. Every deploy is noisy. |
+| 1             | 5                   | 1h              | Strict                                                                                                            |
+| 2 (default)   | 25                  | 6h              | Balanced                                                                                                          |
+| 3             | 100                 | 24h             | Permissive                                                                                                        |
 
 All values are provisional. Setting a threshold or window explicitly overrides the preset.
 A legitimate monthly job is reported monthly until allowlisted.
@@ -300,11 +300,11 @@ Metrics answer "should someone look?" and logs answer "at what?".
 
 `trace_novelty.findings` is a monotonic counter with unit `{finding}`.
 
-| Attribute | Values |
-|---|---|
-| `trace_novelty.pattern` | `destination`, `chain`, `missing_call`, `inbound` |
-| `trace_novelty.outcome` | `first_seen`, `recurring`, `one_off`, `removed`, `denied` |
-| `service.name`, `service.namespace`, `deployment.environment.name` | The observed service |
+| Attribute                                                          | Values                                                    |
+| ------------------------------------------------------------------ | --------------------------------------------------------- |
+| `trace_novelty.pattern`                                            | `destination`, `chain`, `missing_call`, `inbound`         |
+| `trace_novelty.outcome`                                            | `first_seen`, `recurring`, `one_off`, `removed`, `denied` |
+| `service.name`, `service.namespace`, `deployment.environment.name` | The observed service                                      |
 
 - **OUT-1** Hashes, trace IDs, instance IDs, versions, chains and hosts MUST NOT be metric
   attributes. Each is unbounded and would create a series per finding.
@@ -439,14 +439,14 @@ source. For destinations, (number of services)² × dimension cardinality is a r
 
 ## 10. Security and privacy
 
-| Threat | Response |
-|---|---|
-| Spans carry credentials or personal data | DET-12, SEC-1 |
-| An attacker trains the vocabulary by repeating a call | LIF-2 reports it when it is promoted |
-| An attacker fills the vocabulary to blind detection | OPS-5 reports the cap being reached |
-| Malicious text in span names reaches a log viewer | OUT-12 |
-| Compromised code sends no spans, or false ones | Not detectable from traces; stated in the README |
-| The vocabulary reveals internal architecture | SEC-2 |
+| Threat                                                | Response                                         |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| Spans carry credentials or personal data              | DET-12, SEC-1                                    |
+| An attacker trains the vocabulary by repeating a call | LIF-2 reports it when it is promoted             |
+| An attacker fills the vocabulary to blind detection   | OPS-5 reports the cap being reached              |
+| Malicious text in span names reaches a log viewer     | OUT-12                                           |
+| Compromised code sends no spans, or false ones        | Not detectable from traces; stated in the README |
+| The vocabulary reveals internal architecture          | SEC-2                                            |
 
 - **SEC-1** Only the attributes named in this specification may be read, and raw attribute
   values MUST NOT be logged.
@@ -507,34 +507,34 @@ learning mode triggered from CI during a deploy; proposing the component to
 
 ## 13. Risks
 
-| Risk | Severity | Mitigation |
-|---|---|---|
-| Too many findings to be useful | High | Confidence model, DET-25, measured before release |
-| Alert storm on first start or large release | High | Learning period, LIF-16 |
-| Chain cardinality too high | High | Step 0, DET-23, OPS-5 |
-| Sampling hides one-off events | High | DEP-1, DEP-2 |
-| Missing instrumentation gives wrong chains | Medium | Documented prerequisite, coverage telemetry |
-| Partial vocabularies across replicas | Medium | One replica in Alpha, decision 0005 |
-| Reluctance to add a Collector | Medium | One deployment, isolated pipeline |
-| Collector API changes | Medium | Pinned version, reviewed on each upgrade |
-| Overlap with network security tools | Low | Service and chain context, see prior art |
+| Risk                                        | Severity | Mitigation                                        |
+| ------------------------------------------- | -------- | ------------------------------------------------- |
+| Too many findings to be useful              | High     | Confidence model, DET-25, measured before release |
+| Alert storm on first start or large release | High     | Learning period, LIF-16                           |
+| Chain cardinality too high                  | High     | Step 0, DET-23, OPS-5                             |
+| Sampling hides one-off events               | High     | DEP-1, DEP-2                                      |
+| Missing instrumentation gives wrong chains  | Medium   | Documented prerequisite, coverage telemetry       |
+| Partial vocabularies across replicas        | Medium   | One replica in Alpha, decision 0005               |
+| Reluctance to add a Collector               | Medium   | One deployment, isolated pipeline                 |
+| Collector API changes                       | Medium   | Pinned version, reviewed on each upgrade          |
+| Overlap with network security tools         | Low      | Service and chain context, see prior art          |
 
 ## 14. Open questions
 
-| ID | Question | Settled by |
-|---|---|---|
-| OQ-1 | What is chain cardinality on real traffic? | Step 0 |
-| OQ-2 | Does sibling order matter? | Decided no (DET-24); revisit with D4 |
-| OQ-3 | Readable chain in a metric or a log? | Decided: log (OUT-1, OUT-10) |
-| OQ-4 | Does inheritance hide compromised builds? | Accepted, see 5.4 |
-| OQ-5 | Name | Decided: `tracenoveltyconnector` |
-| OQ-6 | Connector or processor? | Decided: connector (decision 0001) |
-| OQ-7 | Write span pairing, consume `service_graph` metrics, or adapt its code? | Step 0b; leaning towards adapting its code, keeping Apache 2.0 notices |
-| OQ-8 | Report new inbound callers? | Accepted as D10 |
-| OQ-9 | Should chains exclude `INTERNAL` spans? They add noise when code is refactored. | Step 0 |
-| OQ-10 | How should operators accept or reject a finding beyond editing config? | Alpha feedback |
-| OQ-11 | Which scale-out option? | Before Beta |
-| OQ-12 | Which storage backend? | Decided: the Collector storage extension (decision 0004); revisit if Step 0 shows a vocabulary too large for memory |
-| OQ-13 | Are per-service overrides needed as well as per pattern kind? | Alpha feedback |
-| OQ-14 | Use `groupbytrace`, which blocks when overloaded, or assemble traces inside the connector and drop from analysis when full? | Before Beta; leaning towards inside the connector |
-| OQ-15 | Can very low-traffic services be covered, for example by learning from a longer window or an imported vocabulary? | Alpha feedback |
+| ID    | Question                                                                                                                    | Settled by                                                                                                          |
+| ----- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| OQ-1  | What is chain cardinality on real traffic?                                                                                  | Step 0                                                                                                              |
+| OQ-2  | Does sibling order matter?                                                                                                  | Decided no (DET-24); revisit with D4                                                                                |
+| OQ-3  | Readable chain in a metric or a log?                                                                                        | Decided: log (OUT-1, OUT-10)                                                                                        |
+| OQ-4  | Does inheritance hide compromised builds?                                                                                   | Accepted, see 5.4                                                                                                   |
+| OQ-5  | Name                                                                                                                        | Decided: `tracenoveltyconnector`                                                                                    |
+| OQ-6  | Connector or processor?                                                                                                     | Decided: connector (decision 0001)                                                                                  |
+| OQ-7  | Write span pairing, consume `service_graph` metrics, or adapt its code?                                                     | Step 0b; leaning towards adapting its code, keeping Apache 2.0 notices                                              |
+| OQ-8  | Report new inbound callers?                                                                                                 | Accepted as D10                                                                                                     |
+| OQ-9  | Should chains exclude `INTERNAL` spans? They add noise when code is refactored.                                             | Step 0                                                                                                              |
+| OQ-10 | How should operators accept or reject a finding beyond editing config?                                                      | Alpha feedback                                                                                                      |
+| OQ-11 | Which scale-out option?                                                                                                     | Before Beta                                                                                                         |
+| OQ-12 | Which storage backend?                                                                                                      | Decided: the Collector storage extension (decision 0004); revisit if Step 0 shows a vocabulary too large for memory |
+| OQ-13 | Are per-service overrides needed as well as per pattern kind?                                                               | Alpha feedback                                                                                                      |
+| OQ-14 | Use `groupbytrace`, which blocks when overloaded, or assemble traces inside the connector and drop from analysis when full? | Before Beta; leaning towards inside the connector                                                                   |
+| OQ-15 | Can very low-traffic services be covered, for example by learning from a longer window or an imported vocabulary?           | Alpha feedback                                                                                                      |

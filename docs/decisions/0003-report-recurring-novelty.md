@@ -19,11 +19,11 @@ on a schedule, or a deploy that bypasses the fraud check for everyone.
 Report both outcomes, each once and with its own label. The first sighting has a third
 label, so the three events are never confused:
 
-| Label | Meaning |
-|---|---|
+| Label        | Meaning                                  |
+| ------------ | ---------------------------------------- |
 | `first_seen` | Never seen before; outcome not yet known |
-| `recurring` | Repeated enough to be accepted as normal |
-| `one_off` | Did not repeat enough within its window |
+| `recurring`  | Repeated enough to be accepted as normal |
+| `one_off`    | Did not repeat enough within its window  |
 
 The person installing the connector tunes the thresholds, which labels are sent and their
 severity. All three are on by default. A sensible starting point is to page on one-off
