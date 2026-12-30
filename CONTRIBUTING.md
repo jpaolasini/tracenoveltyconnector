@@ -32,4 +32,7 @@ the scope: `feat(domain): add chain`.
 make tools
 make hooks
 make -j4 check
+make fuzz        # when changing parsing or encoding
 ```
+
+CI runs the same targets as separate checks. Total test coverage must be at least 95%.
