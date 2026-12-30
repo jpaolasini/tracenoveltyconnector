@@ -134,7 +134,10 @@ out, or sent to another Collector (section 8).
 - **DET-22** A hash collision MUST NOT silently accept a new chain. Use a hash of at least
   128 bits, or compare the full chain on a match.
 - **DET-23** Consecutive repeats of an element MUST collapse to one, and chain depth MUST
-  be capped, so recursion cannot create unlimited chains.
+  be capped (64, provisional), so recursion cannot create unlimited chains. At the
+  cap the oldest elements after the root are dropped, and the chain is marked as pruned.
+- **DET-27** The root and the last element MUST always be part of a chain's identity.
+  Padding a path with extra calls must not hide where it started or where it ended.
 - **DET-24** Sibling order MUST NOT affect the hash, because concurrency makes it unstable.
 - **DET-25** When a new element makes all its descendants new, only the shallowest new
   chain MUST be reported, with a count of affected descendants.
@@ -439,14 +442,15 @@ source. For destinations, (number of services)² × dimension cardinality is a r
 
 ## 10. Security and privacy
 
-| Threat                                                | Response                                         |
-| ----------------------------------------------------- | ------------------------------------------------ |
-| Spans carry credentials or personal data              | DET-12, SEC-1                                    |
-| An attacker trains the vocabulary by repeating a call | LIF-2 reports it when it is promoted             |
-| An attacker fills the vocabulary to blind detection   | OPS-5 reports the cap being reached              |
-| Malicious text in span names reaches a log viewer     | OUT-12                                           |
-| Compromised code sends no spans, or false ones        | Not detectable from traces; stated in the README |
-| The vocabulary reveals internal architecture          | SEC-2                                            |
+| Threat                                                  | Response                                         |
+| ------------------------------------------------------- | ------------------------------------------------ |
+| Spans carry credentials or personal data                | DET-12, SEC-1                                    |
+| An attacker trains the vocabulary by repeating a call   | LIF-2 reports it when it is promoted             |
+| An attacker fills the vocabulary to blind detection     | OPS-5 reports the cap being reached              |
+| An attacker pads a path with calls to hide the last one | DET-27                                           |
+| Malicious text in span names reaches a log viewer       | OUT-12                                           |
+| Compromised code sends no spans, or false ones          | Not detectable from traces; stated in the README |
+| The vocabulary reveals internal architecture            | SEC-2                                            |
 
 - **SEC-1** Only the attributes named in this specification may be read, and raw attribute
   values MUST NOT be logged.

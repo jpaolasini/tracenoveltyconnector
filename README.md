@@ -37,6 +37,10 @@ Run `make help` to list every target.
 - [Decisions](docs/decisions): why it is built this way
 - [Prior art](docs/prior-art.md): research and comparable products
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit and pull request conventions.
+
 ## License
 
 The connector is released under the [Apache License 2.0](LICENSE).
