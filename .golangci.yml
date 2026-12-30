@@ -1,0 +1,55 @@
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    # Correctness
+    - bodyclose
+    - contextcheck
+    - errorlint
+    - exhaustive
+    - nilerr
+    - noctx
+    # Security
+    - gosec
+    # Architecture
+    - depguard
+    - gochecknoglobals
+    - gochecknoinits
+    # Clarity
+    - gocognit
+    - gocritic
+    - misspell
+    - nolintlint
+    - revive
+    - unparam
+    # Tests
+    - thelper
+    - usetesting
+  settings:
+    depguard:
+      rules:
+        domain:
+          files:
+            - "**/internal/domain/**"
+          deny:
+            - pkg: go.opentelemetry.io
+              desc: the domain must not know about OpenTelemetry; translate in an adapter
+            - pkg: github.com/cockroachdb/pebble
+              desc: the domain must not know about storage; use an adapter
+            - pkg: go.uber.org/zap
+              desc: the domain does not log; return errors or events
+    gocognit:
+      min-complexity: 15
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

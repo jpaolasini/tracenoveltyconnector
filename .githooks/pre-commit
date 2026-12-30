@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fast checks on staged changes. The full suite is `make check`, which CI also runs.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+
+if [ ! -x "$root/bin/gitleaks" ] || [ ! -x "$root/bin/golangci-lint" ]; then
+	echo "pre-commit: tools missing, run 'make tools'" >&2
+	exit 1
+fi
+
+"$root/bin/gitleaks" git --staged --redact "$root"
+
+if ! git diff --cached --quiet --diff-filter=ACMR -- '*.go'; then
+	"$root/bin/golangci-lint" run
+fi

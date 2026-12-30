@@ -1,0 +1,31 @@
+# Local assistant config and working notes
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+/docs/archive/
+
+# Build and test output
+/bin/
+/dist/
+/_build/
+*.test
+*.out
+*.prof
+coverage.*
+.scannerwork/
+
+# Runtime state (vocabulary)
+/data/
+*.db/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
