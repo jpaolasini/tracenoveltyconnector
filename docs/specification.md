@@ -134,7 +134,8 @@ out, or sent to another Collector (section 8).
 - **DET-22** A hash collision MUST NOT silently accept a new chain. Use a hash of at least
   128 bits, or compare the full chain on a match.
 - **DET-23** Consecutive repeats of an element MUST collapse to one, and chain depth MUST
-  be capped, so recursion cannot create unlimited chains.
+  be capped (64, provisional), so recursion cannot create unlimited chains. Everything
+  past the cap is treated as one truncated chain.
 - **DET-24** Sibling order MUST NOT affect the hash, because concurrency makes it unstable.
 - **DET-25** When a new element makes all its descendants new, only the shallowest new
   chain MUST be reported, with a count of affected descendants.
