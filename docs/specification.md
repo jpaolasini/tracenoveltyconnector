@@ -97,6 +97,8 @@ Two scenarios drive the design:
   from its siblings is a stronger signal than all of them changing.
 - **DET-5** A missing `service.name`, or one beginning `unknown_service`, MUST raise a
   configuration warning, because unrelated services would share a vocabulary.
+- **DET-6** A missing service or span name MUST be replaced by a fixed stand-in, never
+  cause the span to be dropped. Otherwise leaving the name out would hide a call.
 
 ### 4.2 D1: new outbound destination
 
@@ -170,10 +172,12 @@ and are not reported. That is a known limit: D3 only covers near-invariant steps
 
 ### 4.5 D7: truncated traces
 
-- **DET-40** A trace with no root span, or with a span whose parent is absent, MUST be
-  marked as suspected truncated.
+- **DET-40** A trace in which any span cannot be reached from a root MUST be marked as
+  suspected truncated. This covers a missing root, a missing parent and a parent loop.
 - **DET-41** Suspected truncated traces MUST NOT update the vocabulary or produce D2 or D3
   findings. They MUST be counted.
+- **DET-42** A span ID that occurs more than once in a trace MUST be counted once, because
+  clients may resend.
 
 ## 5. Confidence model
 
@@ -542,3 +546,4 @@ learning mode triggered from CI during a deploy; proposing the component to
 | OQ-13 | Are per-service overrides needed as well as per pattern kind?                                                               | Alpha feedback                                                                                                      |
 | OQ-14 | Use `groupbytrace`, which blocks when overloaded, or assemble traces inside the connector and drop from analysis when full? | Before Beta; leaning towards inside the connector                                                                   |
 | OQ-15 | Can very low-traffic services be covered, for example by learning from a longer window or an imported vocabulary?           | Alpha feedback                                                                                                      |
+| OQ-16 | DET-41 lets a sender avoid D2 and D3 by adding an orphan span to each trace. Should the reachable part still be judged?     | Before Beta                                                                                                         |
