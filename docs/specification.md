@@ -147,8 +147,9 @@ warn when an identity's span names look unbounded.
 
 A step that is skipped takes its whole subtree with it. The surviving spans keep their
 usual chains, so **D2 sees nothing wrong**. D3 is therefore the only detector for S1, for
-leaf and non-leaf calls alike. Published results that suggest otherwise rely on a
-[synthetic fault](prior-art.md#what-chainlstm-does-and-does-not-support).
+leaf and non-leaf calls alike. Published results can suggest
+otherwise because they delete a span and reattach its children, which a real skip does
+not do.
 
 - **DET-30** For each parent chain, the connector MUST track how often each direct child
   operation occurs.
