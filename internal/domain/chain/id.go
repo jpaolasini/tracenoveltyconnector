@@ -32,7 +32,7 @@ func (c Chain) ID() ID {
 // a separator would be ambiguous, since a span name can contain any character.
 func (c Chain) encode() []byte {
 	encoded := []byte{encodingVersion, 0}
-	if c.truncated {
+	if c.pruned {
 		encoded[1] = 1
 	}
 	for _, operation := range c.operations {

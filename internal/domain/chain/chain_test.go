@@ -74,21 +74,51 @@ func TestDirectRepeatsCollapse(t *testing.T) {
 
 // DET-23
 func TestDepthIsCapped(t *testing.T) {
-	full := chain.New(operation(t, "", "service-1", "call"))
-	for i := 2; i <= chain.MaxDepth; i++ {
-		full = full.Extend(operation(t, "", "service-"+strconv.Itoa(i), "call"))
-	}
+	full := pingPong(t, "root", chain.MaxDepth)
 	require.Equal(t, chain.MaxDepth, full.Depth())
-	require.False(t, full.Truncated())
+	require.False(t, full.Pruned())
 
-	beyond := full.Extend(operation(t, "", "one-more", "call"))
-	other := full.Extend(operation(t, "", "another", "call"))
+	beyond := full.Extend(operation(t, "", "last", "call"))
 
 	assert.Equal(t, chain.MaxDepth, beyond.Depth())
-	assert.True(t, beyond.Truncated())
-	assert.NotEqual(t, full.ID(), beyond.ID())
-	assert.Equal(t, beyond.ID(), other.ID(), "everything past the cap is one chain")
-	assert.Equal(t, beyond, beyond.Extend(operation(t, "", "deeper", "call")))
+	assert.True(t, beyond.Pruned())
+}
+
+// DET-27: padding a path must not hide the call at the end of it.
+func TestCallAfterPaddingIsStillNew(t *testing.T) {
+	padded := pingPong(t, "root", 3*chain.MaxDepth)
+	known := map[chain.ID]bool{padded.ID(): true}
+	for _, service := range []string{"ping", "pong", "ping", "pong"} {
+		padded = padded.Extend(operation(t, "", service, "call"))
+		known[padded.ID()] = true
+	}
+
+	rogue := padded.Extend(operation(t, "", "rogue", "call"))
+	other := padded.Extend(operation(t, "", "other", "call"))
+
+	assert.False(t, known[rogue.ID()], "the rogue call looks like a known chain")
+	assert.NotEqual(t, rogue.ID(), other.ID())
+	assert.Contains(t, rogue.String(), "rogue: call")
+}
+
+// DET-27: padding a path must not hide where it started.
+func TestRootSurvivesPadding(t *testing.T) {
+	fromCheckout := pingPong(t, "checkout", 3*chain.MaxDepth)
+	fromHealth := pingPong(t, "health", 3*chain.MaxDepth)
+
+	assert.NotEqual(t, fromCheckout.ID(), fromHealth.ID())
+}
+
+// DET-23: an endless loop must not produce endless chains.
+func TestLoopProducesLimitedChains(t *testing.T) {
+	seen := map[chain.ID]bool{}
+	c := chain.New(operation(t, "", "root", "call"))
+	for i := range 100 * chain.MaxDepth {
+		c = c.Extend(operation(t, "", []string{"ping", "pong"}[i%2], "call"))
+		seen[c.ID()] = true
+	}
+
+	assert.LessOrEqual(t, len(seen), chain.MaxDepth+2)
 }
 
 func TestExtendDoesNotChangeParentOrSiblings(t *testing.T) {
@@ -111,7 +141,7 @@ func TestStringReadsFromRoot(t *testing.T) {
 	for i := range chain.MaxDepth {
 		c = c.Extend(operation(t, "", strconv.Itoa(i), "call"))
 	}
-	assert.Contains(t, c.String(), " > ...")
+	assert.Regexp(t, `^shop/checkout: POST /orders > \.\.\. > .* > 63: call$`, c.String())
 }
 
 // DET-21, DET-22: two operations share an ID only if they are the same.
@@ -136,6 +166,17 @@ func BenchmarkExtendAndID(b *testing.B) {
 	for b.Loop() {
 		_ = parent.Extend(next).ID()
 	}
+}
+
+// pingPong returns a chain that starts at root and then alternates between two
+// services until length operations have been added.
+func pingPong(tb testing.TB, root string, length int) chain.Chain {
+	tb.Helper()
+	c := chain.New(operation(tb, "", root, "call"))
+	for i := range length - 1 {
+		c = c.Extend(operation(tb, "", []string{"ping", "pong"}[i%2], "call"))
+	}
+	return c
 }
 
 func path(tb testing.TB, services ...string) chain.Chain {

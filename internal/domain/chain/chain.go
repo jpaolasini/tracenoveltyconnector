@@ -7,15 +7,19 @@ import (
 	"strings"
 )
 
-// MaxDepth is the most operations a chain can hold. It stops recursive calls from
-// creating an unlimited number of chains.
+// MaxDepth is the most operations a chain keeps. It stops a loop of calls from
+// creating an unlimited number of chains. The value is provisional.
 const MaxDepth = 64
 
 // Chain is the ordered list of operations from the root of a trace to a span,
 // inclusive. It is immutable: Extend returns a new chain.
+//
+// A path longer than MaxDepth keeps its root and its most recent operations. Both
+// ends matter: the root says what the request was for, and the last operation is
+// the one being judged.
 type Chain struct {
 	operations []Operation
-	truncated  bool
+	pruned     bool
 }
 
 // New returns a chain that starts, and so far ends, at root.
@@ -26,32 +30,35 @@ func New(root Operation) Chain {
 // Extend returns the chain that continues from c to next.
 //
 // Calling the same operation again directly returns c unchanged, so a retry or a
-// simple recursion does not look like a new path. Beyond MaxDepth the operation is
-// left out and the result is marked as truncated.
+// simple recursion does not look like a new path. At MaxDepth the oldest operation
+// after the root is dropped to make room.
 func (c Chain) Extend(next Operation) Chain {
-	if c.truncated || c.endsWith(next) {
+	if c.endsWith(next) {
 		return c
 	}
-	if len(c.operations) == MaxDepth {
-		return Chain{operations: c.operations, truncated: true}
-	}
-	// Clip makes append copy. Without it, two children of one parent could share
+	// Concat always copies. Appending could let two children of one parent share
 	// memory and overwrite each other.
-	return Chain{operations: append(slices.Clip(c.operations), next)}
+	if len(c.operations) < MaxDepth {
+		return Chain{operations: slices.Concat(c.operations, []Operation{next})}
+	}
+	return Chain{
+		operations: slices.Concat(c.operations[:1], c.operations[2:], []Operation{next}),
+		pruned:     true,
+	}
 }
 
 func (c Chain) endsWith(operation Operation) bool {
 	return len(c.operations) > 0 && c.operations[len(c.operations)-1] == operation
 }
 
-// Depth returns the number of operations in the chain.
+// Depth returns the number of operations the chain keeps, at most MaxDepth.
 func (c Chain) Depth() int {
 	return len(c.operations)
 }
 
-// Truncated reports whether operations were left out because of MaxDepth.
-func (c Chain) Truncated() bool {
-	return c.truncated
+// Pruned reports whether operations after the root were dropped.
+func (c Chain) Pruned() bool {
+	return c.pruned
 }
 
 // String returns the chain in readable form, from the root onwards.
@@ -60,8 +67,8 @@ func (c Chain) String() string {
 	for _, operation := range c.operations {
 		steps = append(steps, operation.String())
 	}
-	if c.truncated {
-		steps = append(steps, "...")
+	if c.pruned {
+		steps = slices.Insert(steps, 1, "...")
 	}
 	return strings.Join(steps, " > ")
 }
